@@ -21,10 +21,25 @@ main :: proc() {
     playlist := CreatePlaylist(engine)
     defer ClosePlaylist(&playlist)
 
-    PlaylistLoadMusic(&playlist, "resources/coldplay-hymn-for-the-weekend-fixed.mp3")
-    PlaylistLoadMusic(&playlist, "resources/unravel-from-the-first-take.flac")
+    // Did not unload thumbnail pictures, download from somewhere and place into resources folder
+    // Choosing same name for audio and image.
+    PlaylistLoadMusic(
+        &playlist,
+        "resources/coldplay-hymn-for-the-weekend-fixed.mp3",
+        "resources/coldplay-hymn-for-the-weekend-fixed.png",
+        "Coldplay",
+        "Hymn for the Weekend",
+    )
+    PlaylistLoadMusic(
+        &playlist,
+        "resources/unravel-from-the-first-take.flac",
+        "resources/unravel-from-the-first-take.png",
+        "Ling tosite sigure",
+        "Unravel",
+    )
 
     music := PlaylistCurrentMusic(playlist)
+    LoadMusicTexture(music)
 
     PlayMusic(music)
 
@@ -155,6 +170,17 @@ main :: proc() {
             1.0,
             rl.WHITE,
         )
+        
+        rl.DrawTextEx(
+            rl.GetFontDefault(),
+            rl.TextFormat("%s - %s", music.title, music.author),
+            {f32(MUSIC_TIME_MARGIN_X), f32(h - 30 - MUSIC_PROGRESS_MARGIN_Y * 2)},
+            26.0,
+            1.0,
+            rl.WHITE,
+        )
+
+        rl.DrawTexture(music.thumbnail_texture, i32(MUSIC_TIME_MARGIN_X), i32(h - MUSIC_IMAGE_SIZE - 42 - MUSIC_PROGRESS_MARGIN_Y * 2), rl.WHITE)
 
         rl.DrawRectangleRec(progressRectangle, rl.BLACK)
         rl.DrawRectangleRec(progressBarRectangle, rl.GREEN)

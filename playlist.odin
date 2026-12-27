@@ -1,5 +1,7 @@
 package main
 
+import rl "vendor:raylib"
+
 Playlist :: struct {
     engine: ^MusicEngine,
     musics: [dynamic]^Music,
@@ -14,8 +16,8 @@ CreatePlaylist :: proc(engine: ^MusicEngine) -> Playlist {
     }
 }
 
-PlaylistLoadMusic :: proc(playlist: ^Playlist, filepath: string) {
-    append(&playlist.musics, OpenMusic(playlist.engine, filepath))
+PlaylistLoadMusic :: proc(playlist: ^Playlist, filepath: string, thumbnail: string, author: string, title: string) {
+    append(&playlist.musics, OpenMusic(playlist.engine, filepath, thumbnail, author, title))
 }
 
 PlaylistCurrentMusic :: proc(playlist: Playlist) -> ^Music {
@@ -27,12 +29,22 @@ PlaylistCurrentMusic :: proc(playlist: Playlist) -> ^Music {
 }
 
 PlaylistSwitchNext :: proc(playlist: ^Playlist) {
+    if len(playlist.musics) == 0 {
+        return
+    }
+
+    old_track := playlist.current_track
     nextTrackIndex := playlist.current_track + 1
 
     if int(nextTrackIndex) >= len(playlist.musics) {
         playlist.current_track = 0
     } else {
         playlist.current_track = nextTrackIndex
+    }
+
+    if old_track != playlist.current_track {
+        ClearMusicTexture(playlist.musics[old_track])
+        LoadMusicTexture(playlist.musics[playlist.current_track])
     }
 }
 

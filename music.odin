@@ -2,17 +2,24 @@ package main
 
 import "core:strings"
 import ma "vendor:miniaudio"
+import rl "vendor:raylib"
 
 import "core:fmt"
 import "core:os"
 
 DELAY_IN_SECONDS :: 0.2
 DECAY             :: 0.25
+MUSIC_IMAGE_SIZE :: 260
 
 Music :: struct {
     filepath: cstring,
     sound:    ma.sound,
     duration: f32,
+
+    thumbnail: rl.Image,
+    thumbnail_texture: rl.Texture,
+    author: cstring,
+    title: cstring,
 }
 
 MusicEngine :: struct {
@@ -78,6 +85,9 @@ CreateMusicEngine :: proc() -> ^MusicEngine {
 OpenMusic :: proc(
     engine: ^MusicEngine,
     filepath: string,
+    thumbnail: string,
+    author: string,
+    title: string,
 ) -> ^Music {
     music, err := new(Music)
     if err != nil {
@@ -85,7 +95,18 @@ OpenMusic :: proc(
         os.exit(-5)
     }
 
+    thumbnail_path := strings.clone_to_cstring(thumbnail)
+    defer delete(thumbnail_path)
+
+    music.thumbnail = rl.LoadImage(thumbnail_path)
+
+    if music.thumbnail.data != nil {
+        rl.ImageResize(&music.thumbnail, MUSIC_IMAGE_SIZE, MUSIC_IMAGE_SIZE);
+    }
+
     music.filepath = strings.clone_to_cstring(filepath)
+    music.author = strings.clone_to_cstring(author)
+    music.title = strings.clone_to_cstring(title)
 
     if ma.sound_init_from_file(
         &engine.engine,
@@ -162,6 +183,14 @@ SetMusicTime :: proc(
     }
 }
 
+LoadMusicTexture :: proc(music: ^Music) {
+    music.thumbnail_texture = rl.LoadTextureFromImage(music.thumbnail)
+}
+
+ClearMusicTexture :: proc(music: ^Music) {
+    rl.UnloadTexture(music.thumbnail_texture)
+}
+
 CloseMusic :: proc(music: ^Music) {
     if music == nil {
         return
@@ -169,6 +198,13 @@ CloseMusic :: proc(music: ^Music) {
 
     ma.sound_uninit(&music.sound)
     delete(music.filepath)
+
+    rl.UnloadImage(music.thumbnail)
+    rl.UnloadTexture(music.thumbnail_texture)
+
+    delete(music.author)
+    delete(music.title)
+    
     free(music)
 }
 
